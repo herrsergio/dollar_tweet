@@ -17,15 +17,16 @@ def get_usd_history():
         req = requests.get(url).json()
         rates = req.get('rates', {})
         if not rates:
-            return 0.0, 0.0
+            raise ValueError(f"No USD/MXN rates in response: {req}")
         dates = sorted(list(rates.keys()))
         price_7d = rates[dates[0]]['MXN']
         price_now = rates[dates[-1]]['MXN']
         change_pct = (price_now - price_7d) / price_7d * 100
         return price_now, change_pct
     except Exception as e:
+        # Don't post a $0.00 dollar price; fail the run like the CoinGecko calls do.
         print(f"Error fetching USD history: {e}")
-        return 0.0, 0.0
+        raise
 
 
 def get_coingecko_history(coin_id):
